@@ -1,0 +1,47 @@
+# Example team. ./setup.sh writes team.yaml for you; you can also copy this file to team.yaml and edit it.
+# No secrets here: bot tokens go straight into each Hermes profile's .env.
+
+team:
+  name: Smart Environment Bekasi
+  slug: smartenv                 # profile names become smartenv-<id>
+  language: Indonesian           # language the agents reply in
+  description: >-
+    We monitor environmental hazards in Bekasi Regency (floods, air quality, fire hotspots, extreme weather,
+    earthquakes) and keep the field officers in this group informed.
+
+coordinator:
+  id: aang
+  name: Aang
+  title: Koordinator
+  emoji: "🧭"
+  plugins: []                    # extra Hermes plugins for this member (put them in custom/aang/plugins/)
+
+agents:                          # 2–5 agents
+  - id: banyu
+    name: Banyu
+    title: Agent Banjir
+    emoji: "🌊"
+    focus: floods — river discharge, rainfall, tidal flooding
+    keywords: [banjir, flood, sungai, river, hujan, rob]
+  - id: semilir
+    name: Semilir
+    title: Agent Kualitas Udara
+    emoji: "🌫️"
+    focus: air quality — PM2.5, ISPU, smoke
+    keywords: [udara, air, polusi, asap, ispu, pm2.5]
+  - id: sinar
+    name: Sinar
+    title: Agent Cuaca Ekstrem
+    emoji: "⛈️"
+    focus: extreme weather — heavy rain, strong wind, heat, lightning
+    keywords: [cuaca, weather, angin, panas, petir, badai]
+
+telegram:
+  allowed_users: ["123456789"]   # your numeric Telegram user ID(s)
+  group_id: ""                   # filled in by ./setup.sh (starts with -100)
+
+meeting:
+  enabled: true
+  max_messages: 10
+  opener: "Baik, tim — kita bahas {topic}. Silakan laporkan kondisi bidang masing-masing."
+  # triggers: [...]              # optional regex list that starts a meeting from chat (default: English + Indonesian)

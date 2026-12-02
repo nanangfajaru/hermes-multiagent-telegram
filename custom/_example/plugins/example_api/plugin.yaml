@@ -1,0 +1,6 @@
+name: example_api
+version: 0.1.0
+description: Example tool plugin — give an agent read access to your own JSON API
+author: you
+provides_tools:
+  - example_api_get

@@ -1,0 +1,13 @@
+{
+  "jobs": [
+    {
+      "id": "exwatch",
+      "name": "example-watch",
+      "schedule": "every 15m",
+      "script": "watch_status.py",
+      "enabled_toolsets": ["example_api"],
+      "deliver": "telegram",
+      "prompt": "A watcher detected a change (see context). Write ONE short alert for the group: first line names what happened and the level, then what people should do."
+    }
+  ]
+}

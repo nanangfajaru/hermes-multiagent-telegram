@@ -1,0 +1,9 @@
+name: teamwork
+version: 1.0.0
+description: Coordinator-led multi-agent team in one Telegram group — ask the team, hold meetings, every agent speaks from its own bot
+author: hermes-multiagent-telegram
+provides_tools:
+  - team_ask
+  - team_meeting
+provides_hooks:
+  - pre_llm_call
