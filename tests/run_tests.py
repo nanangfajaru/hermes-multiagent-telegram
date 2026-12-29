@@ -56,7 +56,7 @@ class TG(BaseHTTPRequestHandler):
         if method == "getMe":
             return self._reply({"ok": True, "result": {"username": token[3:].lower() + "_bot"}})
         if method == "getUpdates":
-            return self._reply({"ok": True, "result": [{"message": {"chat": {"id": -100777, "type": "supergroup", "title": "Ops Room"}}}]})
+            return self._reply({"ok": True, "result": [{"message": {"chat": {"id": -100777, "type": "supergroup", "title": "Ops Room"}, "from": {"id": 111, "is_bot": False}}}]})
         if method == "sendMessage":
             SENT.append({"bot": token, **params})
             return self._reply({"ok": True, "result": {}})
@@ -106,7 +106,7 @@ answers = "\n".join([
     "Geni", "Fire Agent", "🔥", "fire hotspots", "fire,smoke",
     "Lindu", "Quake Agent", "🌐", "earthquakes", "quake",
     "TOKAANG", "TOKBANYU", "TOKBANYU", "BAD", "TOKGENI", "",          # tokens: dup + invalid rejected, Lindu without bot
-    "111,222", "", "1",                                             # users, Enter after /hello, pick group 1
+    "", "1", "111,222",                                             # Enter after /hello, pick group 1, users (default = sender 111)
     "3",                                                            # models: skip
     "y",                                                            # hello message
 ]) + "\n"
@@ -115,6 +115,7 @@ o = subprocess.run([sys.executable, str(ROOT / "lib" / "wizard.py"), "--config",
 out = o.stdout + o.stderr
 ok(o.returncode == 0, f"wizard finished (exit {o.returncode})" + ("" if o.returncode == 0 else "\n" + out[-1500:]))
 ok("That is Banyu's token" in out and "Telegram rejected" in out, "duplicate and invalid tokens are refused")
+ok("Detected your user ID from the /hello message" in out and "111" in out, "user ID detected from the /hello sender")
 ok("TOK" not in re.sub(r"\$ [^\n]*", "", out).replace("TOKEN", ""), "no token is ever printed")
 names = sorted(p.name for p in PROFILES.iterdir())
 ok(names == ["ops-aang", "ops-banyu", "ops-geni", "ops-lindu"], f"profiles installed: {names}")

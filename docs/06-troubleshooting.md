@@ -24,7 +24,7 @@ journalctl --user -u hermes-gateway -p err -n 50 --no-pager     # real errors on
 | Claude: `Failed to load user provider plugin` | Hermes too old for the subscription plugin: `hermes update`. |
 | Claude: logged-out errors | `claude auth login` on the server (as the same user that runs the gateway). |
 | Provider 503 / "high demand" | Temporary overload. Retry, switch model, or add a fallback (`hermes -p <profile> fallback --help`). |
-| Bots stop when you log out of SSH | `sudo loginctl enable-linger $USER` (step 7 tries this). |
+| Bots stop when you log out of SSH | `sudo loginctl enable-linger $USER` (`./setup.sh` does this when it starts the gateway). |
 | A Hermes command in this repo no longer exists | Hermes changes quickly. Run the command with `--help`, adapt, and please open an issue. |
 
 ## Starting over for one member

@@ -125,7 +125,7 @@ def step_preflight() -> None:
         subprocess.call(["bash", "-c", HERMES_INSTALL])
         print(f"\n{B}Open a new shell (or `source ~/.bashrc`) so `hermes` is on PATH, then run ./setup.sh again.{X}")
     else:
-        print("Install Hermes first (see docs/01-server-and-hermes.md), then run ./setup.sh again.")
+        print("Install Hermes first (see docs/01-hermes.md), then run ./setup.sh again.")
     sys.exit(0)
 
 
@@ -215,44 +215,57 @@ privacy, remove it from the group and add it again.{X}
 
 
 def step_ids(team: dict, conf: Path, coord_token: str) -> dict:
-    title(3, "Who may talk to the bots, and which group")
+    """Group ID and allowed users from one /hello message in the group: the group comes from the chat,
+    your user ID from the sender. Both can still be typed by hand."""
+    title(3, "Your group and who may talk to the bots")
     tgc = team["telegram"]
-    print("Your numeric Telegram user ID: message @userinfobot (or @RawDataBot) and copy the number.")
-    users = ask("Allowed user IDs (comma-separated)", ",".join(tgc.get("allowed_users", [])))
-    tgc["allowed_users"] = [u.strip() for u in users.split(",") if u.strip().lstrip("-").isdigit()]
-    if tgc.get("group_id") and yes(f"Use group {tgc['group_id']}?"):
-        save_team(team, conf)
-        return team
-    me = (tg(coord_token, "getMe").get("result") or {}).get("username", "your_coordinator_bot")
-    while True:
-        print(f"\nIn the team group, send: {B}/hello@{me}{X}")
-        pause()
-        r = tg(coord_token, "getUpdates", timeout="0")
-        if r.get("error_code") == 409:
-            print(f"{Y}The gateway is already polling this bot. Run `hermes gateway stop` in another shell, then try again.{X}")
-            if not yes("Try again?"):
-                break
-            continue
-        chats = {}
-        for u in r.get("result", []):
-            c = (u.get("message") or u.get("my_chat_member") or u.get("channel_post") or {}).get("chat") or {}
-            if c.get("type") in ("group", "supergroup"):
-                chats[str(c["id"])] = c.get("title", "")
-        if not chats:
-            print(f"{Y}No group message seen yet. Make sure the bot is in the group (added after privacy was disabled).{X}")
-            if yes("Try again?"):
+    pengirim: list[str] = []
+    if not (tgc.get("group_id") and yes(f"Use group {tgc['group_id']}?")):
+        tgc["group_id"] = ""
+        me = (tg(coord_token, "getMe").get("result") or {}).get("username", "your_coordinator_bot")
+        while True:
+            print(f"\nIn the team group, send: {B}/hello@{me}{X}")
+            pause()
+            r = tg(coord_token, "getUpdates", timeout="0")
+            if r.get("error_code") == 409:
+                print(f"{Y}The gateway is already polling this bot. Run `hermes gateway stop` in another shell, then try again.{X}")
+                if not yes("Try again?"):
+                    break
                 continue
+            chats, oleh = {}, {}
+            for u in r.get("result", []):
+                msg = u.get("message") or u.get("my_chat_member") or u.get("channel_post") or {}
+                c = msg.get("chat") or {}
+                if c.get("type") in ("group", "supergroup"):
+                    chats[str(c["id"])] = c.get("title", "")
+                    f = msg.get("from") or {}
+                    if f.get("id") and not f.get("is_bot"):
+                        oleh.setdefault(str(c["id"]), [])
+                        if str(f["id"]) not in oleh[str(c["id"])]:
+                            oleh[str(c["id"])].append(str(f["id"]))
+            if not chats:
+                print(f"{Y}No group message seen yet. Make sure the bot is in the group (added after privacy was disabled).{X}")
+                if yes("Try again?"):
+                    continue
+                break
+            items = list(chats.items())
+            for i, (cid, t) in enumerate(items, 1):
+                print(f"  {i}. {t}  ({cid})")
+            pick = ask_int("Which group", 1, len(items), 1)
+            tgc["group_id"] = items[pick - 1][0]
+            pengirim = oleh.get(tgc["group_id"], [])
             break
-        items = list(chats.items())
-        for i, (cid, t) in enumerate(items, 1):
-            print(f"  {i}. {t}  ({cid})")
-        pick = ask_int("Which group", 1, len(items), 1)
-        tgc["group_id"] = items[pick - 1][0]
-        break
-    if not tgc.get("group_id"):
-        tgc["group_id"] = ask("Group ID (starts with -100)", "")
+        if not tgc.get("group_id"):
+            tgc["group_id"] = ask("Group ID (starts with -100)", "")
+    awal = ",".join(tgc.get("allowed_users") or pengirim)
+    if pengirim and not tgc.get("allowed_users"):
+        print(f"Detected your user ID from the /hello message: {B}{', '.join(pengirim)}{X}")
+    else:
+        print("Your numeric Telegram user ID: message @userinfobot (or @RawDataBot) and copy the number.")
+    users = ask("Allowed user IDs (comma-separated; add teammates now or later)", awal)
+    tgc["allowed_users"] = [u.strip() for u in users.split(",") if u.strip().lstrip("-").isdigit()]
     save_team(team, conf)
-    print(f"{G}✓ Group {tgc['group_id']}{X}")
+    print(f"{G}✓ Group {tgc['group_id']} · {len(tgc['allowed_users'])} allowed user(s){X}")
     return team
 
 
