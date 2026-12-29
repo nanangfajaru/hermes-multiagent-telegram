@@ -1,37 +1,50 @@
-# Step 2 · Telegram
+# 02 · Telegram bots and the team group
 
-Make one group and one bot per member (coordinator + each agent). About 2 minutes per bot.
+You need **one bot per member** (coordinator + each agent) and **one group** where all of them and your people meet.
 
-## 2.1 Create the group
+## 1. Create the group
 
-A normal Telegram group (e.g. "Ops Room") with the people who should talk to the team.
+In Telegram create a normal group (e.g. "Ops Room") with the people who should talk to the team.
 
-## 2.2 Create each bot, in this order
+## 2. Create each bot — order matters
 
-In a chat with **@BotFather**, for every member:
+For every member, in a chat with **@BotFather**:
 
 1. `/newbot` → display name, e.g. `Flood Agent (Banyu)` → username ending in `bot`, e.g. `ops_banyu_bot`
-2. Keep the **token** for step 3. It is a password: paste it only into `./setup.sh` (input is hidden), never into a chat or screenshot.
+2. copy the **token** — it is a password. Paste it only into `./setup.sh` (input is hidden). Never into a chat or a screenshot.
 3. `/setprivacy` → pick the bot → **Disable**
-4. **Only now** add the bot to the group.
+4. **only now** add the bot to the group
 
-The order matters: Telegram applies the privacy setting when a bot **joins** a group. With privacy on, "Banyu, …" never
-reaches Banyu. If you added a bot too early, remove it from the group and add it again.
+Why the order: Telegram applies the privacy setting at the moment a bot **joins** a group. With privacy enabled a bot only
+sees commands and replies to itself, so "Banyu, …" would never reach Banyu. If you added a bot before disabling privacy,
+remove it from the group and add it again.
 
-That's all for this step. Your user ID and the group ID are detected by `./setup.sh` in step 3.
+Optional but nice: `/setuserpic` and `/setdescription` for each bot.
 
-Next: [Step 3 · Setup Hermes](03-setup-hermes.md)
+An agent may stay **without a bot** for now (press Enter at its token prompt). The coordinator then speaks for it in team
+conversations, labelled with the agent's name. Give it a bot later with `./setup.sh --only bots`.
 
----
+## 3. Your user ID
 
-### Good to know
+Message **@userinfobot** (or @RawDataBot) — it replies with your numeric ID. Only IDs listed in `allowed_users` can talk to
+the bots. Add teammates the same way (comma-separated).
 
-- **No bot yet for an agent?** Press Enter at its token prompt. The coordinator speaks for it (labelled with its name) until you add one with `./setup.sh --only bots`.
-- **Bots don't hear bots.** Telegram never delivers one bot's messages to another. The `teamwork` plugin relays team conversations for them (see [How it works](04-how-it-works.md)).
-- **Your user ID by hand:** message **@userinfobot**. Only IDs in `allowed_users` can talk to the bots; add teammates the same way.
-- **Group ID by hand** (if auto-detection fails, e.g. *409 Conflict* because the gateway is running: `hermes gateway stop` first):
+## 4. The group ID
 
-  ```bash
-  read -s TOKEN      # paste the coordinator token, Enter (hidden)
-  curl -s "https://api.telegram.org/bot$TOKEN/getUpdates" | grep -o '"chat":{"id":-[0-9]*' | sort -u
-  ```
+`./setup.sh` finds it for you: it asks you to send `/hello@<coordinator_bot>` in the group and reads it back. Group IDs look
+like `-1001234567890`.
+
+If the gateway is already running it "owns" the coordinator bot and Telegram answers *409 Conflict*. Stop it for a moment
+(`hermes gateway stop`), let the script read the ID, then continue — step 7 starts it again.
+
+Manual way:
+
+```bash
+read -s TOKEN      # paste the coordinator token, Enter (hidden)
+curl -s "https://api.telegram.org/bot$TOKEN/getUpdates" | grep -o '"chat":{"id":-[0-9]*' | sort -u
+```
+
+## 5. Bots and other bots
+
+Telegram does **not** deliver one bot's messages to another bot. That is why agents never "hear" each other directly;
+the `teamwork` plugin relays team conversations for them (see [How it works](04-how-it-works.md)).

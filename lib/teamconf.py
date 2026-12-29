@@ -41,10 +41,8 @@ def validate(team: dict) -> dict:
     c.setdefault("title", "Coordinator")
     c.setdefault("emoji", "🧭")
     agents = team.setdefault("agents", [])
-    # add_agent.py builds a team one member at a time, so 0–1 agents is a valid in-between state;
-    # the guided ./setup.sh still asks for MIN_AGENTS–MAX_AGENTS.
-    if len(agents) > MAX_AGENTS:
-        raise TeamError(f"A team has at most {MAX_AGENTS} agents (found {len(agents)}).")
+    if not MIN_AGENTS <= len(agents) <= MAX_AGENTS:
+        raise TeamError(f"A team needs {MIN_AGENTS}–{MAX_AGENTS} agents (found {len(agents)}).")
     seen_ids, seen_names = set(), set()
     for m in [c] + agents:
         for f in ("id", "name", "title"):

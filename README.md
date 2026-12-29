@@ -28,36 +28,42 @@ answers what in the group, and starts everything.
 | **Extendable** | Drop your own plugins (APIs, databases, sensors), skills, cron alerts and SOUL rules into `custom/<agent-id>/`. |
 | **Safe by default** | Tokens are typed hidden, validated, never printed and never stored in the repo; duplicate tokens are refused. |
 
-## Quick start · 3 steps
+## Quick start
 
 You need: a Linux server (or WSL2) you can SSH into, Telegram, and a model account (Claude Pro/Max, OpenRouter, Gemini, …).
 
-**1 · Hermes** — install Hermes Agent on the server ([details](docs/01-hermes.md))
-
 ```bash
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash && source ~/.bashrc
-```
+# 1. Install Hermes Agent (skip if you already have it)
+curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+source ~/.bashrc
 
-**2 · Telegram** — one group, and one bot per member from @BotFather: `/newbot` → keep the token → `/setprivacy` **Disable** → *then* add it to the group ([details](docs/02-telegram.md))
-
-**3 · Setup Hermes** — add the team **one member per command** ([details](docs/03-setup-hermes.md))
-
-```bash
+# 2. Get this repo and run the setup
 git clone https://github.com/nanangfajaru/hermes-multiagent-telegram.git
 cd hermes-multiagent-telegram
-python3 add_agent.py      # 1st run: team name + the coordinator (and /hello in the group)
-python3 add_agent.py      # each next run: one agent — name, focus, its bot token, its model
+./setup.sh
 ```
 
-Each run creates one Hermes profile, writes its bot token, lets you pick its model, refreshes the others so they know the
-newcomer, updates the group rules and restarts the gateway. The new bot says hello in the group. `python3 add_agent.py --list` shows the team.
+The script walks you through 8 steps:
 
-Prefer one guided pass for the whole team? `./setup.sh` does the same for everyone at once.
+1. **Team** — team name, language, the coordinator, and 2–5 agents (name, title, emoji, focus, keywords) → saved to `team.yaml`
+2. **Bots** — create one bot per member in @BotFather, **disable privacy before adding them to the group**, paste each token (hidden, validated, duplicates refused)
+3. **IDs** — your Telegram user ID, and the group ID (detected automatically)
+4. **Profiles** — one Hermes profile per member (`<slug>-<id>`), `.env` written with `chmod 600`
+5. **Models** — Claude subscription plugin, or any provider Hermes supports; a different model per member if you like
+6. **Group rules** — who answers what in the group
+7. **Gateway** — one host gateway serves every bot; survives logout (linger)
+8. **Check** — every bot verified, hello message posted to the group
 
-With `./setup.sh` you can re-run one part any time: `./setup.sh --only <team|bots|ids|install|models|rules|gateway|check>`.
-Bahasa Indonesia: [Mulai cepat](docs/MULAI-CEPAT.md).
+Re-run a single step any time: `./setup.sh --only <team|bots|ids|install|models|rules|gateway|check>`.
 
-More guides: [04 · How the team works](docs/04-how-it-works.md) · [05 · Extending your agents](docs/05-extending.md) · [06 · Troubleshooting](docs/06-troubleshooting.md)
+Detailed guides:
+
+- [01 · Server and Hermes](docs/01-server-and-hermes.md)
+- [02 · Telegram bots and group](docs/02-telegram.md)
+- [03 · Models (Claude subscription, others)](docs/03-models.md)
+- [04 · How the team works](docs/04-how-it-works.md)
+- [05 · Extending your agents](docs/05-extending.md)
+- [06 · Troubleshooting](docs/06-troubleshooting.md)
 
 ## Talking to the team
 
@@ -75,8 +81,7 @@ More guides: [04 · How the team works](docs/04-how-it-works.md) · [05 · Exten
 ## Repository layout
 
 ```
-add_agent.py             add or update ONE member per run (profile, bot, model)
-setup.sh                 whole team in one guided pass (installs PyYAML if needed, runs lib/wizard.py)
+setup.sh                 entry point (installs PyYAML if needed, runs lib/wizard.py)
 team.example.yaml        example team (Indonesian-language environmental team)
 template/                SOUL templates for coordinator and agents
 lib/
