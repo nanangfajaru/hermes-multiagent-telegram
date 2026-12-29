@@ -17,6 +17,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 FAILS = 0
 
@@ -214,6 +216,41 @@ try:
 finally:
     shutil.rmtree(custom, ignore_errors=True)
     shutil.rmtree(ROOT / "build", ignore_errors=True)
+
+# ---------------------------------------------------------------- add_agent.py: one member per run
+conf2 = TMP / "crew.yaml"
+def add(answers: list[str]):
+    o = subprocess.run([sys.executable, str(ROOT / "add_agent.py"), "--config", str(conf2)], input="\n".join(answers) + "\n",
+                       capture_output=True, text=True, env=ENV, timeout=120, cwd=ROOT)
+    return o, o.stdout + o.stderr
+n0 = len(SENT)
+o1, out1 = add(["Crew", "crew", "We watch the city.", "Indonesian",          # new team
+                "Aang", "Koordinator", "",                                 # coordinator
+                "TOKCAANG",                                                # bot
+                "", "1", "",                                               # /hello, group 1, users (detected)
+                "3"])                                                      # model later
+ok(o1.returncode == 0 and (PROFILES / "crew-aang").exists(), "add_agent run 1 creates the coordinator profile" + ("" if o1.returncode == 0 else "\n" + out1[-1200:]))
+env_a = (PROFILES / "crew-aang" / ".env").read_text()
+ok("TELEGRAM_BOT_TOKEN=TOKCAANG" in env_a and "TELEGRAM_HOME_CHANNEL=-100777" in env_a and "TELEGRAM_ALLOWED_USERS=111" in env_a,
+   "coordinator .env: own token, detected group and user")
+o2, out2 = add(["Banyu", "Agent Banjir", "🌊", "rivers and rain", "banjir,sungai", "TOKCAANG", "TOKCBANYU", "3"])
+ok(o2.returncode == 0 and "That is Aang's token" in out2, "run 2 adds Banyu and refuses the coordinator's token")
+env_b = (PROFILES / "crew-banyu" / ".env").read_text()
+ok("TELEGRAM_BOT_TOKEN=TOKCBANYU" in env_b and "TELEGRAM_HOME_CHANNEL=-100777" in env_b, "Banyu .env reuses the group without asking again")
+o3, out3 = add(["Geni", "Agent Api", "🔥", "fire", "api,asap", "", "3"])
+ok(o3.returncode == 0 and "TELEGRAM_BOT_TOKEN" not in (PROFILES / "crew-geni" / ".env").read_text(), "run 3 adds Geni without a bot")
+t2 = yaml.safe_load(conf2.read_text())
+ok([x["name"] for x in t2["agents"]] == ["Banyu", "Geni"] and t2["coordinator"]["name"] == "Aang", "team.yaml grows one member per run")
+soul = (PROFILES / "crew-aang" / "SOUL.md").read_text()
+ok("Banyu" in soul and "Geni" in soul, "coordinator refreshed: its SOUL knows the new agents")
+ok("mention_patterns" in (PROFILES / "crew-banyu" / "config.yaml").read_text(), "group rules written for the new agent")
+hello = [m for m in SENT[n0:] if m["bot"] == "TOKCBANYU"]
+ok(bool(hello) and "Banyu" in hello[0]["text"], "new agent says hello in the group from its own bot")
+o4, out4 = add(["Banyu", "y", "Agent Banjir", "🌊", "rivers", "banjir", "y", "3"])
+t4 = yaml.safe_load(conf2.read_text())
+ok(o4.returncode == 0 and len(t4["agents"]) == 2 and "TOKCBANYU" in (PROFILES / "crew-banyu" / ".env").read_text(),
+   "re-running with an existing name updates it (keeps the bot) instead of duplicating")
+ok("TOK" not in re.sub(r"\$ [^\n]*", "", out1 + out2 + out3 + out4).replace("TOKEN", ""), "add_agent never prints a token")
 
 print(f"\n{'ALL PASSED' if not FAILS else f'{FAILS} FAILED'}")
 sys.exit(1 if FAILS else 0)

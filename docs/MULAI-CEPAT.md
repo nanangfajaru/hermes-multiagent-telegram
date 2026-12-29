@@ -29,22 +29,31 @@ Urutan ini penting: kalau bot masuk grup sebelum privacy dimatikan, keluarkan la
 
 ## 3 · Setup Hermes
 
+Tambahkan anggota tim **satu per satu, satu perintah untuk satu anggota**:
+
 ```bash
 git clone https://github.com/nanangfajaru/hermes-multiagent-telegram.git
 cd hermes-multiagent-telegram
-./setup.sh
+python3 add_agent.py      # pertama kali: nama tim + koordinator
+python3 add_agent.py      # berikutnya: satu agent setiap kali (maksimal 5)
 ```
 
-Wizard hanya menanyakan empat hal:
+Setiap kali dijalankan, yang ditanyakan hanya:
 
 | Pertanyaan | Yang Anda lakukan |
 |---|---|
-| **Tim** | nama tim, bahasa, koordinator, 2–5 agent (nama, peran, emoji, fokus) |
-| **Token bot** | tempel token dari langkah 2 (tidak tampil di layar) |
-| **Grup** | kirim `/hello@<bot_koordinator>` di grup; ID grup dan ID Anda terdeteksi otomatis |
-| **Model** | pilih model untuk tiap anggota (misalnya Claude untuk koordinator, model lebih cepat untuk agent) |
+| **Tim** (hanya pertama kali) | nama tim, id singkat, deskripsi satu kalimat, bahasa |
+| **Anggota** | nama, jabatan, emoji; untuk agent juga fokus dan kata kunci |
+| **Bot** | tempel token dari langkah 2 (tidak tampil di layar) |
+| **Grup** (hanya pertama kali) | kirim `/hello@<bot_koordinator>` di grup; ID grup dan ID Anda terdeteksi otomatis |
+| **Model** | langganan Claude, provider lain, atau nanti |
 
-Sisanya otomatis: profil Hermes per anggota, aturan grup, gateway, dan pengecekan akhir.
+Sisanya otomatis: profil Hermes dibuat, anggota lain diperbarui supaya mengenal anggota baru, aturan grup diperbarui,
+gateway dijalankan ulang, dan bot baru menyapa di grup.
+
+- Jalankan lagi dengan **nama yang sama** untuk mengubah anggota itu (ganti token, model, atau fokus).
+- Lihat isi tim: `python3 add_agent.py --list`.
+- Ingin semua anggota sekaligus dalam satu alur? Pakai `./setup.sh`.
 
 **Selesai kalau** Anda menulis `halo semua` di grup dan semua bot membalas.
 
@@ -57,5 +66,4 @@ Sisanya otomatis: profil Hermes per anggota, aturan grup, gateway, dan pengeceka
 | pertanyaan umum | koordinator bertanya ke agent terkait, lalu merangkum |
 | `Aang, rapatkan kondisi hari ini` atau `/meeting <topik>` | rapat tim |
 
-Ulang satu bagian kapan saja: `./setup.sh --only <team|bots|ids|install|models|rules|gateway|check>`.
 Panduan lengkap (bahasa Inggris): [01 Hermes](01-hermes.md) · [02 Telegram](02-telegram.md) · [03 Setup Hermes](03-setup-hermes.md) · [04 Cara kerja](04-how-it-works.md) · [05 Pengembangan](05-extending.md) · [06 Masalah umum](06-troubleshooting.md)

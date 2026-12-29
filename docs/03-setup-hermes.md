@@ -1,27 +1,36 @@
 # Step 3 · Setup Hermes
 
-One command builds and starts the whole team.
+Add the team one member per command.
 
 ```bash
 git clone https://github.com/nanangfajaru/hermes-multiagent-telegram.git
 cd hermes-multiagent-telegram
-./setup.sh
+python3 add_agent.py      # run 1: the coordinator
+python3 add_agent.py      # run 2, 3, …: one agent each (up to 5)
 ```
 
-## What it asks you
+## What one run asks
 
 | | You answer | Done for you |
 |---|---|---|
-| **Team** | team name, language, coordinator, 2–5 agents (name, title, emoji, focus) | saved to `team.yaml` |
-| **Bots** | paste each token from step 2 (hidden) | each token checked with Telegram; duplicates refused |
-| **IDs** | send `/hello@<coordinator_bot>` in the group when asked | your user ID and the group ID detected |
-| **Models** | pick a model per member (see below) | — |
+| **Team** (first run only) | team name, short id, one-sentence description, language | saved to `team.yaml` |
+| **Member** | name, title, emoji; for agents also focus and keywords | added to `team.yaml` |
+| **Bot** | paste its token from step 2 (hidden) | checked with Telegram; another member's token is refused |
+| **Group** (first run only) | send `/hello@<coordinator_bot>` in the group | group ID and your user ID detected |
+| **Model** | Claude subscription, another provider, or later | the Hermes model picker opens for this member |
 
-Everything else is automatic: one Hermes profile per member (`.env` with `chmod 600`), group rules (who answers what),
-one host gateway for all bots, and a final check that posts a hello to the group.
+Then, automatically: the profile is created (`.env` with `chmod 600`), the other members are refreshed so they know the
+newcomer, group rules are updated, the gateway restarts, and the new bot says hello in the group.
+
+- Run it again with an **existing name** to update that member (new token, new model, new focus).
+- An agent may be added **without a bot** (press Enter at the token); the coordinator speaks for it until you re-run with a token.
+- `python3 add_agent.py --list` shows every member, its profile and whether it has a bot.
 
 **Done when:** you write `hi all` in the group and every bot answers.
 
+### All at once instead
+
+`./setup.sh` asks the same questions for the whole team in one guided pass (2–5 agents).
 Re-run one part any time: `./setup.sh --only <team|bots|ids|install|models|rules|gateway|check>`.
 
 ## Choosing models

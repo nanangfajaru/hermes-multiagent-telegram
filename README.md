@@ -40,16 +40,21 @@ curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash && source ~/.
 
 **2 · Telegram** — one group, and one bot per member from @BotFather: `/newbot` → keep the token → `/setprivacy` **Disable** → *then* add it to the group ([details](docs/02-telegram.md))
 
-**3 · Setup Hermes** — run the wizard and answer four questions: team, bot tokens, `/hello` in the group, models ([details](docs/03-setup-hermes.md))
+**3 · Setup Hermes** — add the team **one member per command** ([details](docs/03-setup-hermes.md))
 
 ```bash
 git clone https://github.com/nanangfajaru/hermes-multiagent-telegram.git
-cd hermes-multiagent-telegram && ./setup.sh
+cd hermes-multiagent-telegram
+python3 add_agent.py      # 1st run: team name + the coordinator (and /hello in the group)
+python3 add_agent.py      # each next run: one agent — name, focus, its bot token, its model
 ```
 
-Profiles, group rules, the gateway and a final check are done for you. **Done when** you write `hi all` in the group and every bot answers.
+Each run creates one Hermes profile, writes its bot token, lets you pick its model, refreshes the others so they know the
+newcomer, updates the group rules and restarts the gateway. The new bot says hello in the group. `python3 add_agent.py --list` shows the team.
 
-Re-run one part any time: `./setup.sh --only <team|bots|ids|install|models|rules|gateway|check>`.
+Prefer one guided pass for the whole team? `./setup.sh` does the same for everyone at once.
+
+With `./setup.sh` you can re-run one part any time: `./setup.sh --only <team|bots|ids|install|models|rules|gateway|check>`.
 Bahasa Indonesia: [Mulai cepat](docs/MULAI-CEPAT.md).
 
 More guides: [04 · How the team works](docs/04-how-it-works.md) · [05 · Extending your agents](docs/05-extending.md) · [06 · Troubleshooting](docs/06-troubleshooting.md)
@@ -70,7 +75,8 @@ More guides: [04 · How the team works](docs/04-how-it-works.md) · [05 · Exten
 ## Repository layout
 
 ```
-setup.sh                 entry point (installs PyYAML if needed, runs lib/wizard.py)
+add_agent.py             add or update ONE member per run (profile, bot, model)
+setup.sh                 whole team in one guided pass (installs PyYAML if needed, runs lib/wizard.py)
 team.example.yaml        example team (Indonesian-language environmental team)
 template/                SOUL templates for coordinator and agents
 lib/
